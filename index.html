@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>AYISDEAD</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#120d14;color:#f3e9d6;font:17px/1.5 system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#carga,#gira{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#120d14;text-align:center;padding:24px}
+#carga h1{margin:0;font-size:44px;letter-spacing:.02em;color:#e7b14a;line-height:1}
+#barra{width:min(320px,70vw);height:10px;background:#2b2030;border-radius:5px;overflow:hidden}#barra i{display:block;height:100%;width:0;background:#9b3fd6}
+#carga p{margin:0;max-width:34em}#gira{display:none;font-size:20px;z-index:2}
+@media(orientation:portrait) and (pointer:coarse){#gira.on{display:flex}}
+</style></head><body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="gira">Gira el teléfono para jugar</div>
+<div id="carga"><h1>AYISDEAD</h1><div id="barra"><i></i></div><p id="msg">Cargando el bosque</p></div>
+<script src="index.js"></script>
+<script>
+{const cfg={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":18572428,"index.wasm":37695054},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4},barra=document.querySelector('#barra i'),msg=document.getElementById('msg'),carga=document.getElementById('carga');
+const fallo=e=>{console.error(e);carga.style.display='flex';msg.textContent='No se pudo iniciar: '+(e&&e.message||e)};
+for(const x of ['gesturestart','contextmenu','dblclick'])document.addEventListener(x,e=>e.preventDefault());
+// por Wi-Fi local (http) no hay AudioWorklet y el juego aún no tiene sonido
+const falta=Engine.getMissingFeatures({threads:false}).filter(x=>!/AudioWorklet/i.test(x));
+if(!window.AudioWorkletNode||!window.isSecureContext)cfg.args=['--audio-driver','Dummy'];
+if(falta.length)fallo('a este navegador le falta '+falta.join(', '));
+else new Engine(cfg).startGame({onProgress:(a,b)=>{barra.style.width=(b>0?Math.min(100,a/b*100):50)+'%'}}).then(()=>{carga.style.display='none';document.getElementById('gira').className='on';document.getElementById('canvas').focus()},fallo)}
+</script></body></html>
+
